@@ -36,12 +36,12 @@ function StrikeRows({ strikes, atm_strike }) {
   useEffect(() => {
     if (!containerRef.current) return;
     const rows = containerRef.current.querySelectorAll("tr.strike-row");
-    const atmRow = containerRef.current.querySelector("tr.strike-row.atm-row");
-    if (atmRow) {
-      const idx = Array.from(rows).indexOf(atmRow);
-      const above = Math.max(idx - 2, 0);
-      const aboveRow = rows[above];
-      if (aboveRow) aboveRow.scrollIntoView({ block: "nearest" });
+    const atmIdx = Array.from(rows).findIndex((r) => r.classList.contains("atm-row"));
+    if (atmIdx >= 0) {
+      // Scroll so ATM is centered: show ATM-2 to ATM+2
+      const startIdx = Math.max(atmIdx - 2, 0);
+      const rowHeight = rows[0] ? rows[0].getBoundingClientRect().height || 26 : 26;
+      containerRef.current.scrollTop = startIdx * rowHeight;
     }
   }, []);
 
