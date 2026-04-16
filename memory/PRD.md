@@ -63,3 +63,12 @@ Build a working demo replicating erisfutures.com/volumeopeninterest, adding a ne
 1. Investigate options for live data (API key from Eris, or client-side CORS proxy)
 2. Add real options data when available
 3. Add 12Y, 15Y, 20Y options if market develops
+
+## Iteration 2 — Bug Fixes (Apr 16, 2026)
+- ✅ Column alignment fixed (single table, colgroup with fixed widths)
+- ✅ Color scheme updated to match erisfutures.com exactly (#e9ecef header, #57636e text, #23a223 positive, #007bff tab underline)
+- ✅ Options tab: 5 default strikes auto-expanded on page load, ATM at center
+- ✅ ITM grey: call-side grey below ATM, put-side grey above ATM
+- ✅ "Show All X Strikes" / "Show Less" toggle button per expiry
+- ✅ DTE day badges removed
+- ✅ Expiry rows: combined calls+puts totals (# Trades, Volume, OI, Net Chg)
