@@ -72,3 +72,13 @@ Build a working demo replicating erisfutures.com/volumeopeninterest, adding a ne
 - ✅ "Show All X Strikes" / "Show Less" toggle button per expiry
 - ✅ DTE day badges removed
 - ✅ Expiry rows: combined calls+puts totals (# Trades, Volume, OI, Net Chg)
+
+## Iteration 3 — Contract Spec Strike Counts (Apr 16, 2026)
+- ✅ Fixed backend generate_options_data to use `half_range` from TENOR_SPECS instead of hardcoded `range(-5, 6)`
+- ✅ 2Y (YIT): 51 strikes per expiry (half_range=25)
+- ✅ 5Y (YIW): 61 strikes per expiry (half_range=30)
+- ✅ 10Y (YIY): 51 strikes per expiry (half_range=25)
+- ✅ All 5 default visible strikes correct (abs(k)<=2)
+- ✅ Scroller max-height increased from 165px to 380px for better usability
+- ✅ scrollbar-gutter: stable added to prevent column misalignment when scrollbar appears
+- ✅ 100% test pass rate (iteration_3.json)
