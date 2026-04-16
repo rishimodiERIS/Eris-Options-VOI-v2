@@ -434,12 +434,32 @@ body {
   font-weight: 700;
 }
 
-/* ── Show All button row ── */
+/* ── Scroll container row (wraps inner table when Show All active) ── */
+.scroll-container-row td { padding: 0 !important; }
+
+.strike-scroller {
+  max-height: 165px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-top: 1px solid #dee2e6;
+  border-bottom: 2px solid #93c5fd;
+  scrollbar-width: thin;
+  scrollbar-color: #93c5fd #f0f4ff;
+}
+
+.strike-scroller::-webkit-scrollbar        { width: 7px; }
+.strike-scroller::-webkit-scrollbar-track  { background: #f0f4ff; }
+.strike-scroller::-webkit-scrollbar-thumb  { background: #93c5fd; border-radius: 4px; }
+.strike-scroller::-webkit-scrollbar-thumb:hover { background: #60a5fa; }
+
+.strike-inner-table td { padding: 3px 4px; border-bottom: 1px solid #f3f4f6; vertical-align: middle; }
+
+/* ── Show All / Show Default button row ── */
 .show-all-row { background: #f8fafc; }
 
 .show-all-cell {
   text-align: center;
-  padding: 4px 8px !important;
+  padding: 5px 8px !important;
 }
 
 .show-all-btn {
@@ -451,13 +471,11 @@ body {
   font-size: 11px;
   font-weight: 600;
   cursor: pointer;
-  padding: 3px 14px;
-  transition: background 0.15s, color 0.15s;
+  padding: 3px 16px;
+  transition: background 0.15s;
 }
 
-.show-all-btn:hover {
-  background: #eff6ff;
-}
+.show-all-btn:hover { background: #eff6ff; }
 
 /* ── Grand Totals row ── */
 .options-total-row {
