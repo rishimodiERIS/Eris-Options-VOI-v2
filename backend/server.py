@@ -310,11 +310,14 @@ MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"
 
 TENOR_SPECS = {
     "2Y": {"code":"YIT","label":"2Y Eris SOFR Swap","increment":0.125,"underlying_code":"YITM26",
-           "underlying_name":"2Y Jun 2026-2028 SOFR","default_price":98.9225,"base_iv":0.35},
+           "underlying_name":"2Y Jun 2026-2028 SOFR","default_price":98.9225,"base_iv":0.35,
+           "half_range":25},   # 25 above + 25 below ATM = 51 strikes per expiry
     "5Y": {"code":"YIW","label":"5Y Eris SOFR Swap","increment":0.250,"underlying_code":"YIWM26",
-           "underlying_name":"5Y Jun 2026-2031 SOFR","default_price":98.4450,"base_iv":0.32},
+           "underlying_name":"5Y Jun 2026-2031 SOFR","default_price":98.4450,"base_iv":0.32,
+           "half_range":30},   # 30 above + 30 below ATM = 61 strikes per expiry
     "10Y":{"code":"YIY","label":"10Y Eris SOFR Swap","increment":0.500,"underlying_code":"YIYM26",
-           "underlying_name":"10Y Jun 2026-2036 SOFR","default_price":99.1300,"base_iv":0.28},
+           "underlying_name":"10Y Jun 2026-2036 SOFR","default_price":99.1300,"base_iv":0.28,
+           "half_range":25},   # 25 above + 25 below ATM = 51 strikes per expiry
 }
 
 def get_imm_wednesday(year, month) -> date:
@@ -395,11 +398,12 @@ def generate_options_data(trade_date: str, settlement_prices: Dict = None) -> Di
             "expiries":[],
         }
 
+        hr = spec["half_range"]
         for ei, exp in enumerate(expiries_meta):
             T = exp["T"]
             base_iv = spec["base_iv"] * (1 - 0.02 * ei) + rng.uniform(-0.008, 0.008)
             strikes = []
-            for k in range(-5, 6):
+            for k in range(-hr, hr + 1):
                 K = round(atm + k * inc, 3)
                 sd = gen_strike_data(F, K, T, base_iv, rng)
                 strikes.append({"strike":K,"is_atm":k==0,"atm_index":k,"is_default_visible":abs(k)<=2,**sd})

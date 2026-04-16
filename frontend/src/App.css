@@ -438,13 +438,14 @@ body {
 .scroll-container-row td { padding: 0 !important; }
 
 .strike-scroller {
-  max-height: 165px;
+  max-height: 380px;
   overflow-y: auto;
   overflow-x: hidden;
   border-top: 1px solid #dee2e6;
   border-bottom: 2px solid #93c5fd;
   scrollbar-width: thin;
   scrollbar-color: #93c5fd #f0f4ff;
+  scrollbar-gutter: stable;
 }
 
 .strike-scroller::-webkit-scrollbar        { width: 7px; }
