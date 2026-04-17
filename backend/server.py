@@ -586,6 +586,18 @@ async def download_product_spec():
         )
     return PlainTextResponse("Spec file not found", status_code=404)
 
+@api_router.get("/download/product-spec-word")
+async def download_product_spec_word():
+    docx_path = Path(__file__).parent.parent / "memory" / "Eris_Options_Tab_Product_Spec_v2.0.docx"
+    if docx_path.exists():
+        return FileResponse(
+            path=str(docx_path),
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            filename="Eris_Options_Tab_Product_Spec_v2.0.docx",
+            headers={"Content-Disposition": "attachment; filename=Eris_Options_Tab_Product_Spec_v2.0.docx"}
+        )
+    return PlainTextResponse("Word doc not found", status_code=404)
+
 # ── Legacy endpoints ──────────────────────────────────────────────────────────
 
 class StatusCheck(BaseModel):
