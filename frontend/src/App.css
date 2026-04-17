@@ -367,7 +367,8 @@ body {
 
 .expiry-full-cell {
   padding: 5px 10px !important;
-  text-align: left;
+  display: flex;
+  align-items: center;
 }
 
 .expiry-toggle {
@@ -395,20 +396,24 @@ body {
   font-size: 12px;
   font-weight: 700;
   color: #1e3a8a;
-  margin-right: 16px;
+  min-width: 180px;
+  width: 180px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin-right: 12px;
 }
 
 .expiry-totals {
-  display: inline-flex;
-  gap: 18px;
-  flex-wrap: wrap;
+  display: flex;
   align-items: center;
+  flex: 1;
 }
 
 .expiry-metric {
   font-size: 11px;
   color: #1e40af;
   white-space: nowrap;
+  min-width: 125px;
 }
 
 .expiry-metric strong { color: #1e3a8a; }
