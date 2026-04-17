@@ -509,21 +509,32 @@ body {
 }
 
 .options-total-cell {
-  padding: 7px 12px !important;
-  text-align: left;
+  padding: 7px 10px !important;
+}
+
+/* flex wrapper — mirrors .expiry-content layout */
+.total-content {
+  display: flex;
+  align-items: center;
+  width: 100%;
 }
 
 .total-label {
   font-size: 13px;
   font-weight: 700;
   color: #111827;
-  margin-right: 20px;
+  /* toggle (18px + 8px margin) + name (180px + 12px margin) = 218px */
+  min-width: 218px;
+  width: 218px;
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 .total-metric {
   font-size: 12px;
   color: #374151;
-  margin-right: 20px;
+  min-width: 125px;   /* matches .expiry-metric */
+  white-space: nowrap;
 }
 
 .total-metric strong { color: #111827; }

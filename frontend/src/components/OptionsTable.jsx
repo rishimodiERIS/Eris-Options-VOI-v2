@@ -253,10 +253,12 @@ export default function OptionsTable({ data, tradeDate }) {
           {/* Grand totals */}
           <tr className="options-total-row" data-testid="options-grand-total">
             <td colSpan={15} className="options-total-cell">
-              <span className="total-label">Total (All Options)</span>
-              <span className="total-metric"># Trades:&nbsp;<strong>{Number(grand.trades).toLocaleString()}</strong></span>
-              <span className="total-metric">Volume:&nbsp;<strong>{Number(grand.volume).toLocaleString()}</strong></span>
-              <span className="total-metric">OI:&nbsp;<strong>{Number(grand.oi).toLocaleString()}</strong></span>
+              <div className="total-content">
+                <span className="total-label">Total (All Options)</span>
+                <span className="total-metric"># Trades:&nbsp;<strong>{Number(grand.trades).toLocaleString()}</strong></span>
+                <span className="total-metric">Volume:&nbsp;<strong>{Number(grand.volume).toLocaleString()}</strong></span>
+                <span className="total-metric">OI:&nbsp;<strong>{Number(grand.oi).toLocaleString()}</strong></span>
+              </div>
             </td>
           </tr>
         </tbody>
