@@ -227,7 +227,7 @@ def mock_futures():
             {"type":"contract","name":"1Y Jun 2026-2027 SOFR","fixed_rate":"3.000","code":"YIAM26","trades":None,"volume":None,"oi":1871,"oi_net_chg":None,"npv":-649,"par_rate":3.668,"price":99.3562},
         ]},
         {"type":"group","name":"2Y Eris Swap Futures","expanded":False,"code":"YIT","trades":2,"volume":106,"oi":106009,"oi_net_chg":"+35","has_more":True,"contracts":[
-            {"type":"contract","name":"2Y Sep 2026-2028 SOFR","fixed_rate":"3.000","code":"YITU26","trades":None,"volume":None,"oi":54240,"oi_net_chg":None,"npv":-1007,"par_rate":3.530,"price":98.9963},
+            {"type":"contract","name":"2Y Sep 2026-2028 SOFR","fixed_rate":"3.000","code":"YITU26","trades":2,"volume":52,"oi":54240,"oi_net_chg":None,"npv":-1007,"par_rate":3.530,"price":98.9963},
             {"type":"contract","name":"2Y Jun 2026-2028 SOFR","fixed_rate":"3.000","code":"YITM26","trades":2,"volume":106,"oi":51769,"oi_net_chg":"+35","npv":-1086,"par_rate":3.566,"price":98.9225},
         ]},
         {"type":"group","name":"3Y Eris Swap Futures","expanded":False,"code":"YIC","trades":1,"volume":250,"oi":94859,"oi_net_chg":"-14","has_more":True,"contracts":[
@@ -239,7 +239,7 @@ def mock_futures():
             {"type":"contract","name":"4Y Jun 2026-2030 SOFR","fixed_rate":"3.250","code":"YIDM26","trades":None,"volume":None,"oi":2874,"oi_net_chg":None,"npv":-1129,"par_rate":3.556,"price":98.8800},
         ]},
         {"type":"group","name":"5Y Eris Swap Futures","expanded":False,"code":"YIW","trades":3,"volume":319,"oi":197987,"oi_net_chg":"-200","has_more":True,"contracts":[
-            {"type":"contract","name":"5Y Sep 2026-2031 SOFR","fixed_rate":"3.250","code":"YIWU26","trades":None,"volume":None,"oi":110925,"oi_net_chg":None,"npv":-1583,"par_rate":3.602,"price":98.4228},
+            {"type":"contract","name":"5Y Sep 2026-2031 SOFR","fixed_rate":"3.250","code":"YIWU26","trades":3,"volume":152,"oi":110925,"oi_net_chg":None,"npv":-1583,"par_rate":3.602,"price":98.4228},
             {"type":"contract","name":"5Y Jun 2026-2031 SOFR","fixed_rate":"3.250","code":"YIWM26","trades":3,"volume":319,"oi":87062,"oi_net_chg":"+19","npv":-1569,"par_rate":3.596,"price":98.4450},
         ]},
         {"type":"group","name":"7Y Eris Swap Futures","expanded":False,"code":"YIB","trades":None,"volume":None,"oi":36979,"oi_net_chg":"-29","has_more":False,"contracts":[
@@ -247,7 +247,7 @@ def mock_futures():
             {"type":"contract","name":"7Y Jun 2026-2033 SOFR","fixed_rate":"3.500","code":"YIBM26","trades":None,"volume":None,"oi":5938,"oi_net_chg":"-29","npv":-1251,"par_rate":3.704,"price":98.7600},
         ]},
         {"type":"group","name":"10Y Eris Swap Futures","expanded":False,"code":"YIY","trades":1,"volume":400,"oi":232509,"oi_net_chg":"+1,619","has_more":True,"contracts":[
-            {"type":"contract","name":"10Y Sep 2026-2036 SOFR","fixed_rate":"3.750","code":"YIYU26","trades":None,"volume":None,"oi":93523,"oi_net_chg":None,"npv":-1003,"par_rate":3.873,"price":99.0004},
+            {"type":"contract","name":"10Y Sep 2026-2036 SOFR","fixed_rate":"3.750","code":"YIYU26","trades":2,"volume":127,"oi":93523,"oi_net_chg":None,"npv":-1003,"par_rate":3.873,"price":99.0004},
             {"type":"contract","name":"10Y Jun 2026-2036 SOFR","fixed_rate":"3.750","code":"YIYM26","trades":1,"volume":400,"oi":138986,"oi_net_chg":"+1,619","npv":-877,"par_rate":3.856,"price":99.1300},
         ]},
         {"type":"group","name":"12Y Eris Swap Futures","expanded":False,"code":"YII","trades":None,"volume":None,"oi":None,"oi_net_chg":None,"has_more":False,"contracts":[
