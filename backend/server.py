@@ -1,4 +1,5 @@
 from fastapi import FastAPI, APIRouter, Query
+from fastapi.responses import FileResponse, PlainTextResponse
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
@@ -516,6 +517,18 @@ async def get_options(tradeDate: str = Query(default=None)):
     result = generate_options_data(tradeDate, settlement_prices)
     cache_set(ck, result)
     return result
+
+@api_router.get("/download/product-spec")
+async def download_product_spec():
+    spec_path = Path(__file__).parent.parent / "memory" / "OPTIONS_TAB_PRODUCT_SPEC.md"
+    if spec_path.exists():
+        return FileResponse(
+            path=str(spec_path),
+            media_type="text/markdown",
+            filename="Eris_Options_Tab_Product_Spec_v1.0.md",
+            headers={"Content-Disposition": "attachment; filename=Eris_Options_Tab_Product_Spec_v1.0.md"}
+        )
+    return PlainTextResponse("Spec file not found", status_code=404)
 
 # ── Legacy endpoints ──────────────────────────────────────────────────────────
 
