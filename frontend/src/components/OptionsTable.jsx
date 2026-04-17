@@ -141,6 +141,7 @@ export default function OptionsTable({ data, tradeDate }) {
                       style={{ cursor: "pointer" }}
                     >
                       <td colSpan={15} className="expiry-full-cell">
+                        <div className="expiry-content">
                         <button
                           className="expiry-toggle"
                           data-testid={`expiry-toggle-${expiry.name}`}
@@ -158,6 +159,7 @@ export default function OptionsTable({ data, tradeDate }) {
                             Net Chg:&nbsp;<strong>{expiry.total_oi_net_chg}</strong>
                           </span>
                         </span>
+                        </div>
                       </td>
                     </tr>
 
