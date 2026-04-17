@@ -261,7 +261,8 @@ body {
 }
 
 /* ── Options header row 1: CALLS / STRIKE / PUTS ── */
-.options-thead-row1 th {
+.options-thead-row1 th,
+.options-thead-row1 td {
   background: #e9ecef;
   color: #57636e;
   font-size: 11px;
@@ -292,7 +293,8 @@ body {
 }
 
 /* ── Options header row 2: column names ── */
-.options-thead-row2 th {
+.options-thead-row2 th,
+.options-thead-row2 td {
   background: #e9ecef;
   color: #57636e;
   font-size: 11px;
@@ -304,12 +306,25 @@ body {
 }
 
 /* Strike column centered */
-.options-thead-row2 th:nth-child(8) { text-align: center; }
+.options-thead-row2 th:nth-child(8),
+.options-thead-row2 td:nth-child(8) { text-align: center; }
 
-/* ── Underlying orange row ── */
-.underlying-row {
+/* ── Tenor label row (always visible, top-level orange section header) ── */
+.tenor-label-row {
   background: #fef3c7;
   border-top: 8px solid #ffffff;
+  border-bottom: 2px solid #fde68a;
+}
+
+.tenor-label-cell {
+  text-align: center;
+  padding: 7px 12px !important;
+}
+
+/* ── Underlying details row (inside expanded dropdown) ── */
+.underlying-row {
+  background: #fef3c7;
+  border-top: 1px solid #fde68a;
   border-bottom: 2px solid #fde68a;
 }
 

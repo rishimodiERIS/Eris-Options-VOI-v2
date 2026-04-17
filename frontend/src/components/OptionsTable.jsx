@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState } from "react";
 
 function fmtN(v) {
   if (!v && v !== 0) return "";
@@ -25,11 +25,8 @@ function isPos(chg) {
   return chg && String(chg).trim().startsWith("+");
 }
 
-// Shared column widths — applied to BOTH outer thead colgroup and inner strike table colgroup
-// so columns line up pixel-perfectly regardless of scroller
 const COL_W = [50, 68, 74, 68, 68, 58, 54, 78, 54, 58, 68, 68, 74, 68, 50];
 
-// Renders the 15 <td> cells for one strike row (reused in both flat and scroll modes)
 function StrikeCells({ s }) {
   const callITM = s.atm_index < 0;
   const putITM  = s.atm_index > 0;
@@ -38,7 +35,6 @@ function StrikeCells({ s }) {
 
   return (
     <>
-      {/* ── CALLS side (7 cols) ── */}
       <td className={`cell-right${callITM ? " itm" : ""}`}>{s.calls.trades > 0 ? s.calls.trades : ""}</td>
       <td className={`cell-right${callITM ? " itm" : ""}`}>{fmtN(s.calls.volume)}</td>
       <td className={`cell-right${callITM ? " itm" : ""}`}>{fmtNZ(s.calls.oi)}</td>
@@ -49,12 +45,10 @@ function StrikeCells({ s }) {
       <td className={`cell-right${callITM ? " itm" : ""}`}>{cHasData ? fmtIV(s.calls.impl_vol) : ""}</td>
       <td className={`cell-right${callITM ? " itm" : ""}`}>{cHasData ? fmtDelta(s.calls.delta) : ""}</td>
 
-      {/* ── STRIKE center ── */}
       <td className={`strike-cell${s.is_atm ? " atm-strike" : ""}`} data-testid={`strike-price-${s.strike}`}>
         {Number(s.strike).toFixed(3)}
       </td>
 
-      {/* ── PUTS side (7 cols, mirror) ── */}
       <td className={`cell-right${putITM ? " itm" : ""}`}>{pHasData ? fmtDelta(s.puts.delta) : ""}</td>
       <td className={`cell-right${putITM ? " itm" : ""}`}>{pHasData ? fmtIV(s.puts.impl_vol) : ""}</td>
       <td className={`cell-right${putITM ? " itm" : ""}`}>{pHasData ? fmtPrice(s.puts.settlement) : ""}</td>
@@ -68,17 +62,28 @@ function StrikeCells({ s }) {
   );
 }
 
-export default function OptionsTable({ data, tradeDate }) {
-  // Auto-expand first expiry of every product on load
-  const initExpanded = useMemo(() => {
-    const s = {};
-    (data?.products || []).forEach((p) => {
-      if (p.expiries?.length) s[p.expiries[0].name] = true;
-    });
-    return s;
-  }, [data]);
+// Column headers rendered inline inside each expanded expiry (using <td> not <th>)
+function InlineHeaders() {
+  return (
+    <>
+      <tr className="options-thead-row1">
+        <td colSpan={7} className="opt-side-header calls-header">CALLS</td>
+        <td className="opt-strike-header">STRIKE</td>
+        <td colSpan={7} className="opt-side-header puts-header">PUTS</td>
+      </tr>
+      <tr className="options-thead-row2">
+        {["# Tr.","Volume","OI","Net Chg","Settle","IV %","Delta",
+          "Price",
+          "Delta","IV %","Settle","Net Chg","OI","Volume","# Tr."]
+          .map((h, i) => <td key={i} className="opt-col-header">{h}</td>)}
+      </tr>
+    </>
+  );
+}
 
-  const [expandedExpiries, setExpandedExpiries] = useState(initExpanded);
+export default function OptionsTable({ data, tradeDate }) {
+  // All expiries start CLOSED — user clicks + to open
+  const [expandedExpiries, setExpandedExpiries] = useState({});
   const [showAllStrikes,   setShowAllStrikes]   = useState({});
 
   if (!data?.products) return null;
@@ -102,53 +107,26 @@ export default function OptionsTable({ data, tradeDate }) {
         data-testid="options-table"
         style={{ tableLayout: "fixed", width: "100%" }}
       >
-        {/* colgroup locks outer column widths */}
         <colgroup>
           {COL_W.map((w, i) => <col key={i} style={{ width: `${w}px` }} />)}
         </colgroup>
-
-        <thead>
-          <tr className="options-thead-row1">
-            <th colSpan={7} className="opt-side-header calls-header">CALLS</th>
-            <th className="opt-strike-header">STRIKE</th>
-            <th colSpan={7} className="opt-side-header puts-header">PUTS</th>
-          </tr>
-          <tr className="options-thead-row2">
-            {["# Tr.","Volume","OI","Net Chg","Settle","IV %","Delta",
-              "Price",
-              "Delta","IV %","Settle","Net Chg","OI","Volume","# Tr."]
-              .map((h, i) => <th key={i} className="opt-col-header">{h}</th>)}
-          </tr>
-        </thead>
 
         <tbody>
           {data.products.map((product) => (
             <React.Fragment key={product.tenor}>
 
-              {/* ── Orange underlying row ── */}
-              <tr className="underlying-row" data-testid={`underlying-${product.tenor}`}>
-                <td colSpan={15} className="underlying-cell">
+              {/* ── Tenor label row (always visible, orange) ── */}
+              <tr className="tenor-label-row" data-testid={`tenor-label-${product.tenor}`}>
+                <td colSpan={15} className="tenor-label-cell">
                   <span className="und-label">
                     {product.tenor} Eris SOFR Futures &mdash; {product.product_code}
                   </span>
-                  <span className="und-sep">|</span>
-                  <span className="und-item">Underlying:&nbsp;<strong>{product.underlying_code}</strong></span>
-                  <span className="und-sep">|</span>
-                  <span className="und-item">Settlement:&nbsp;<strong>{Number(product.underlying_settlement).toFixed(4)}</strong></span>
-                  {product.underlying_volume != null && (
-                    <><span className="und-sep">|</span>
-                    <span className="und-item">Volume:&nbsp;<strong>{Number(product.underlying_volume).toLocaleString()}</strong></span></>
-                  )}
-                  {product.underlying_oi != null && (
-                    <><span className="und-sep">|</span>
-                    <span className="und-item">OI:&nbsp;<strong>{Number(product.underlying_oi).toLocaleString()}</strong></span></>
-                  )}
                 </td>
               </tr>
 
               {/* ── Expiry rows ── */}
               {product.expiries.map((expiry) => {
-                const isExp  = !!expandedExpiries[expiry.name];
+                const isExp   = !!expandedExpiries[expiry.name];
                 const showAll = !!showAllStrikes[expiry.name];
                 const defaultStrikes = expiry.strikes.filter((s) => s.is_default_visible);
 
@@ -185,7 +163,27 @@ export default function OptionsTable({ data, tradeDate }) {
 
                     {isExp && (
                       <>
-                        {/* ── MODE A: flat 5 default strikes (no scroller) ── */}
+                        {/* ── Underlying details (inside dropdown) ── */}
+                        <tr className="underlying-row" data-testid={`underlying-${product.tenor}`}>
+                          <td colSpan={15} className="underlying-cell">
+                            <span className="und-item">Underlying:&nbsp;<strong>{product.underlying_code}</strong></span>
+                            <span className="und-sep">|</span>
+                            <span className="und-item">Settlement:&nbsp;<strong>{Number(product.underlying_settlement).toFixed(4)}</strong></span>
+                            {product.underlying_volume != null && (
+                              <><span className="und-sep">|</span>
+                              <span className="und-item">Volume:&nbsp;<strong>{Number(product.underlying_volume).toLocaleString()}</strong></span></>
+                            )}
+                            {product.underlying_oi != null && (
+                              <><span className="und-sep">|</span>
+                              <span className="und-item">OI:&nbsp;<strong>{Number(product.underlying_oi).toLocaleString()}</strong></span></>
+                            )}
+                          </td>
+                        </tr>
+
+                        {/* ── Inline CALLS / STRIKE / PUTS + column sub-headers ── */}
+                        <InlineHeaders />
+
+                        {/* ── MODE A: flat 5 default strikes ── */}
                         {!showAll && defaultStrikes.map((s) => (
                           <tr
                             key={s.strike}
@@ -196,9 +194,7 @@ export default function OptionsTable({ data, tradeDate }) {
                           </tr>
                         ))}
 
-                        {/* ── MODE B: vertical scroller with ALL strikes ──
-                            Uses an inner table with the SAME colgroup widths as the
-                            outer thead, so columns are pixel-perfect aligned.          */}
+                        {/* ── MODE B: vertical scroller with ALL strikes ── */}
                         {showAll && (
                           <tr className="scroll-container-row" data-testid={`scroll-row-${expiry.name}`}>
                             <td colSpan={15} style={{ padding: 0 }}>
@@ -210,7 +206,6 @@ export default function OptionsTable({ data, tradeDate }) {
                                   className="strike-inner-table"
                                   style={{ tableLayout: "fixed", width: "100%", borderCollapse: "collapse" }}
                                 >
-                                  {/* Same colgroup = same proportional widths as outer table */}
                                   <colgroup>
                                     {COL_W.map((w, i) => <col key={i} style={{ width: `${w}px` }} />)}
                                   </colgroup>
