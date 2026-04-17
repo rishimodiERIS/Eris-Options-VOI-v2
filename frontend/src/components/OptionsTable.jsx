@@ -165,19 +165,19 @@ export default function OptionsTable({ data, tradeDate }) {
 
                     {isExp && (
                       <>
-                        {/* ── Underlying details (inside dropdown) ── */}
+                        {/* ── Underlying details (per-expiry — serial months reference next quarterly future) ── */}
                         <tr className="underlying-row" data-testid={`underlying-${product.tenor}`}>
                           <td colSpan={15} className="underlying-cell">
-                            <span className="und-item">Underlying:&nbsp;<strong>{product.underlying_code}</strong></span>
+                            <span className="und-item">Underlying:&nbsp;<strong>{expiry.underlying_code}</strong></span>
                             <span className="und-sep">|</span>
-                            <span className="und-item">Settlement:&nbsp;<strong>{Number(product.underlying_settlement).toFixed(4)}</strong></span>
-                            {product.underlying_volume != null && (
+                            <span className="und-item">Settlement:&nbsp;<strong>{Number(expiry.underlying_settlement).toFixed(4)}</strong></span>
+                            {expiry.underlying_volume != null && (
                               <><span className="und-sep">|</span>
-                              <span className="und-item">Volume:&nbsp;<strong>{Number(product.underlying_volume).toLocaleString()}</strong></span></>
+                              <span className="und-item">Volume:&nbsp;<strong>{Number(expiry.underlying_volume).toLocaleString()}</strong></span></>
                             )}
-                            {product.underlying_oi != null && (
+                            {expiry.underlying_oi != null && (
                               <><span className="und-sep">|</span>
-                              <span className="und-item">OI:&nbsp;<strong>{Number(product.underlying_oi).toLocaleString()}</strong></span></>
+                              <span className="und-item">OI:&nbsp;<strong>{Number(expiry.underlying_oi).toLocaleString()}</strong></span></>
                             )}
                           </td>
                         </tr>

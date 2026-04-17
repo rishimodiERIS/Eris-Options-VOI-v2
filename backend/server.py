@@ -309,16 +309,42 @@ def mock_spreads():
 
 MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"]
 
+# CME quarterly month codes (March=H, June=M, September=U, December=Z)
+CME_MONTH_CODES = {3: 'H', 6: 'M', 9: 'U', 12: 'Z'}
+CME_MONTH_NAMES = {'H': 'Mar', 'M': 'Jun', 'U': 'Sep', 'Z': 'Dec'}
+
+def get_delivery_future(expiry_month: int, expiry_year: int):
+    """
+    Quarterly expiries deliver into same-month future.
+    Serial months deliver into the NEXT quarterly future.
+    Returns (cme_code, year_2digit, delivery_year).
+    """
+    for q_month in sorted(CME_MONTH_CODES):
+        if expiry_month <= q_month:
+            return CME_MONTH_CODES[q_month], str(expiry_year)[-2:], expiry_year
+    # Past December — wraps to March of next year
+    next_year = expiry_year + 1
+    return 'H', str(next_year)[-2:], next_year
+
 TENOR_SPECS = {
-    "2Y": {"code":"YIT","label":"2Y Eris SOFR Swap","increment":0.125,"underlying_code":"YITM26",
-           "underlying_name":"2Y Jun 2026-2028 SOFR","default_price":98.9225,"base_iv":0.35,
-           "half_range":25},   # 25 above + 25 below ATM = 51 strikes per expiry
-    "5Y": {"code":"YIW","label":"5Y Eris SOFR Swap","increment":0.250,"underlying_code":"YIWM26",
-           "underlying_name":"5Y Jun 2026-2031 SOFR","default_price":98.4450,"base_iv":0.32,
-           "half_range":30},   # 30 above + 30 below ATM = 61 strikes per expiry
-    "10Y":{"code":"YIY","label":"10Y Eris SOFR Swap","increment":0.500,"underlying_code":"YIYM26",
-           "underlying_name":"10Y Jun 2026-2036 SOFR","default_price":99.1300,"base_iv":0.28,
-           "half_range":25},   # 25 above + 25 below ATM = 51 strikes per expiry
+    "2Y": {
+        "code": "YIT", "label": "2Y Eris SOFR Swap", "increment": 0.125,
+        "base_iv": 0.35, "half_range": 25, "tenor_years": 2,
+        "default_price": 98.9225,
+        "default_prices": {"H": 98.9500, "M": 98.9225, "U": 98.9963, "Z": 98.9200},
+    },
+    "5Y": {
+        "code": "YIW", "label": "5Y Eris SOFR Swap", "increment": 0.250,
+        "base_iv": 0.32, "half_range": 30, "tenor_years": 5,
+        "default_price": 98.4450,
+        "default_prices": {"H": 98.4200, "M": 98.4450, "U": 98.4228, "Z": 98.4000},
+    },
+    "10Y": {
+        "code": "YIY", "label": "10Y Eris SOFR Swap", "increment": 0.500,
+        "base_iv": 0.28, "half_range": 25, "tenor_years": 10,
+        "default_price": 99.1300,
+        "default_prices": {"H": 99.0800, "M": 99.1300, "U": 99.0004, "Z": 98.9500},
+    },
 }
 
 def get_imm_wednesday(year, month) -> date:
@@ -381,64 +407,87 @@ def gen_strike_data(F, K, T, iv_base, rng):
 def generate_options_data(trade_date: str, settlement_prices: Dict = None) -> Dict:
     rng = random.Random(42)
     products = []
+    sp = settlement_prices or {}
+
     for tenor_key, spec in TENOR_SPECS.items():
-        F = (settlement_prices or {}).get(spec["code"], spec["default_price"])
-        inc = spec["increment"]
-        atm = round(round(F / inc) * inc, 3)
         expiries_meta = get_upcoming_expiries(trade_date, 4)
+        tenor_years = spec["tenor_years"]
 
         tenor_data = {
-            "type":"underlying","tenor":tenor_key,
-            "label":f"Options on {spec['label']} Futures",
-            "product_code":spec["code"],
-            "underlying_code":spec["underlying_code"],
-            "underlying_name":spec["underlying_name"],
-            "underlying_settlement":F,
-            "underlying_volume":(settlement_prices or {}).get(f"{spec['code']}_vol"),
-            "underlying_oi":(settlement_prices or {}).get(f"{spec['code']}_oi"),
-            "expiries":[],
+            "type": "underlying", "tenor": tenor_key,
+            "label": f"Options on {spec['label']} Futures",
+            "product_code": spec["code"],
+            "expiries": [],
         }
 
         hr = spec["half_range"]
         for ei, exp in enumerate(expiries_meta):
             T = exp["T"]
+            exp_date = exp["date"]
+
+            # ── Delivery future per contract spec ─────────────────────────────
+            # Quarterly months deliver into same-month future.
+            # Serial months deliver into the NEXT quarterly future.
+            cme_code, yr_2d, fut_year = get_delivery_future(exp_date.month, exp_date.year)
+            suffix = f"{cme_code}{yr_2d}"                               # e.g. "M26", "U26"
+            price_key = f"{spec['code']}_{suffix}"                      # e.g. "YIT_M26"
+
+            F = sp.get(price_key, spec["default_prices"].get(cme_code, spec["default_price"]))
+            underlying_code = f"{spec['code']}{suffix}"                 # e.g. "YITM26", "YITU26"
+            fut_month_name = CME_MONTH_NAMES[cme_code]
+            fut_end_year = fut_year + tenor_years
+            underlying_name = f"{tenor_key} {fut_month_name} {fut_year}-{fut_end_year} SOFR"
+            underlying_vol = sp.get(f"{price_key}_vol")
+            underlying_oi  = sp.get(f"{price_key}_oi")
+
+            inc = spec["increment"]
+            atm = round(round(F / inc) * inc, 3)
+
             base_iv = spec["base_iv"] * (1 - 0.02 * ei) + rng.uniform(-0.008, 0.008)
             strikes = []
             for k in range(-hr, hr + 1):
                 K = round(atm + k * inc, 3)
                 sd = gen_strike_data(F, K, T, base_iv, rng)
-                strikes.append({"strike":K,"is_atm":k==0,"atm_index":k,"is_default_visible":abs(k)<=2,**sd})
+                strikes.append({"strike": K, "is_atm": k == 0, "atm_index": k,
+                                 "is_default_visible": abs(k) <= 2, **sd})
 
             def pn(x):
-                try: return int(str(x).replace('+',''))
+                try: return int(str(x).replace('+', ''))
                 except: return 0
 
-            tc = sum(s["calls"]["trades"] for s in strikes)
-            tp = sum(s["puts"]["trades"] for s in strikes)
-            vc = sum(s["calls"]["volume"] for s in strikes)
-            vp = sum(s["puts"]["volume"] for s in strikes)
-            oc = sum(s["calls"]["oi"] for s in strikes)
-            op_ = sum(s["puts"]["oi"] for s in strikes)
-            nc = sum(pn(s["calls"]["oi_net_chg"]) for s in strikes)
-            np_ = sum(pn(s["puts"]["oi_net_chg"]) for s in strikes)
+            tc  = sum(s["calls"]["trades"] for s in strikes)
+            tp  = sum(s["puts"]["trades"]  for s in strikes)
+            vc  = sum(s["calls"]["volume"] for s in strikes)
+            vp  = sum(s["puts"]["volume"]  for s in strikes)
+            oc  = sum(s["calls"]["oi"]     for s in strikes)
+            op_ = sum(s["puts"]["oi"]      for s in strikes)
+            nc  = sum(pn(s["calls"]["oi_net_chg"]) for s in strikes)
+            np_ = sum(pn(s["puts"]["oi_net_chg"])  for s in strikes)
             tot_nc = nc + np_
 
             tenor_data["expiries"].append({
-                "name":f"{tenor_key} Options {exp['name']}",
-                "expiry_date":exp["date"].isoformat(),
-                "dte":exp["dte"],
-                "total_trades":tc+tp,
-                "total_volume":vc+vp,
-                "total_oi":oc+op_,
-                "total_oi_net_chg":f"+{tot_nc}" if tot_nc>=0 else str(tot_nc),
-                "call_total_trades":tc,"call_total_volume":vc,"call_total_oi":oc,
-                "put_total_trades":tp,"put_total_volume":vp,"put_total_oi":op_,
-                "atm_strike":atm,
-                "strikes":strikes,
+                "name":                 f"{tenor_key} Options {exp['name']}",
+                "expiry_date":          exp_date.isoformat(),
+                "dte":                  exp["dte"],
+                # ── Per-expiry underlying (changes for serial months) ──
+                "underlying_code":      underlying_code,
+                "underlying_name":      underlying_name,
+                "underlying_settlement": F,
+                "underlying_volume":    underlying_vol,
+                "underlying_oi":        underlying_oi,
+                # ── Aggregated totals ──
+                "total_trades":         tc + tp,
+                "total_volume":         vc + vp,
+                "total_oi":             oc + op_,
+                "total_oi_net_chg":     f"+{tot_nc}" if tot_nc >= 0 else str(tot_nc),
+                "call_total_trades": tc, "call_total_volume": vc, "call_total_oi": oc,
+                "put_total_trades":  tp, "put_total_volume":  vp, "put_total_oi":  op_,
+                "atm_strike":           atm,
+                "strikes":              strikes,
             })
 
         products.append(tenor_data)
-    return {"products":products,"trade_date":trade_date}
+    return {"products": products, "trade_date": trade_date}
 
 # ── API Endpoints ─────────────────────────────────────────────────────────────
 
@@ -507,11 +556,18 @@ async def get_options(tradeDate: str = Query(default=None)):
         for p in fut.get("products", []):
             code = p.get("code", "")
             for c in p.get("contracts", []):
-                if c.get("price") and c.get("code","").endswith("M26"):
-                    settlement_prices[code] = c["price"]
-                    if c.get("volume"): settlement_prices[f"{code}_vol"] = c["volume"]
-                    if c.get("oi"):     settlement_prices[f"{code}_oi"]  = c["oi"]
-                    break
+                if not c.get("price"):
+                    continue
+                ccode = c.get("code", "")
+                # Extract CME suffix e.g. M26, U26, H27, Z26
+                import re as _re
+                m = _re.search(r'([HMUZ])(\d{2})$', ccode)
+                if m:
+                    suffix = f"{m.group(1)}{m.group(2)}"          # e.g. "M26"
+                    key = f"{code}_{suffix}"                       # e.g. "YIT_M26"
+                    settlement_prices[key] = c["price"]
+                    if c.get("volume"): settlement_prices[f"{key}_vol"] = c["volume"]
+                    if c.get("oi"):     settlement_prices[f"{key}_oi"]  = c["oi"]
     except:
         pass
     result = generate_options_data(tradeDate, settlement_prices)
