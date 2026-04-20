@@ -216,7 +216,7 @@ body {
 }
 
 /* Alignment helpers */
-.cell-right  { text-align: right; }
+.cell-right  { text-align: center; }
 .cell-center { text-align: center; }
 
 /* Positive net change — exact site green */
@@ -300,7 +300,7 @@ body {
   font-size: 11px;
   font-weight: 600;
   border: 1px solid #dee2e6;
-  text-align: right;
+  text-align: center;
   padding: 4px 4px;
   white-space: nowrap;
 }
@@ -578,15 +578,16 @@ body {
 }
 
 .strike-detail-cell {
-  background: #3f4145;           /* dark grey */
-  border-top: 2px solid #1f2937;
-  border-bottom: 2px solid #1f2937;
+  background: #ffffff;
+  border-top: 2px solid #cbd5e1;
+  border-bottom: 2px solid #cbd5e1;
   padding: 0 !important;
 }
 
 .detail-wrap {
   padding: 14px 20px 16px;
   color: #0f172a;
+  background: #ffffff;
 }
 
 .detail-header {
@@ -597,7 +598,7 @@ body {
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.5px;
-  color: #e5e7eb;
+  color: #334155;
 }
 
 .detail-strike-pill {
@@ -626,7 +627,8 @@ body {
 }
 
 .detail-col {
-  background: #cbd5e1;           /* lighter grey panel (per screenshot 2 scheme) */
+  background: #f8fafc;           /* soft off-white panel */
+  border: 1px solid #e2e8f0;
   border-radius: 4px;
   padding: 12px 14px;
   display: grid;
@@ -664,7 +666,7 @@ body {
   text-transform: uppercase;
   margin-bottom: 6px;
   padding-bottom: 3px;
-  border-bottom: 1px solid #94a3b8;
+  border-bottom: 1px solid #cbd5e1;
 }
 
 .detail-row {

@@ -56,7 +56,7 @@ function StrikeCells({ s, isExpanded, onClick }) {
         {s.calls.oi ? s.calls.oi_net_chg : ""}
       </td>
       <td className={`cell-right${callITM ? " itm" : ""}`}>{cHasData ? fmtPrice(s.calls.settlement) : ""}</td>
-      <td className={`cell-right${callITM ? " itm" : ""}`}>{!callITM ? fmtBpOtm(s.calls.bp_otm) : ""}</td>
+      <td className={`cell-right${callITM ? " itm" : ""}`}>{!callITM ? fmtBpOtm(s.calls.otm_bp) : ""}</td>
       <td className={`cell-right${callITM ? " itm" : ""}`}>{cHasData ? fmtDelta(s.calls.delta) : ""}</td>
 
       {/* ── STRIKE (clickable) ── */}
@@ -70,7 +70,7 @@ function StrikeCells({ s, isExpanded, onClick }) {
 
       {/* ── PUT SIDE (pricing → divider → activity) — same-side ordering, NOT mirrored ── */}
       <td className={`cell-right${putITM ? " itm" : ""}`}>{pHasData ? fmtDelta(s.puts.delta) : ""}</td>
-      <td className={`cell-right${putITM ? " itm" : ""}`}>{!putITM ? fmtBpOtm(s.puts.bp_otm) : ""}</td>
+      <td className={`cell-right${putITM ? " itm" : ""}`}>{!putITM ? fmtBpOtm(s.puts.otm_bp) : ""}</td>
       <td className={`cell-right divider-right${putITM ? " itm" : ""}`}>{pHasData ? fmtPrice(s.puts.settlement) : ""}</td>
       <td className={`cell-right${putITM ? " itm" : ""}`}>{s.puts.trades > 0 ? s.puts.trades : ""}</td>
       <td className={`cell-right${putITM ? " itm" : ""}`}>{fmtN(s.puts.volume)}</td>
@@ -100,8 +100,6 @@ function StrikeDetailRow({ s }) {
           <div className="detail-grid">
             {/* CALL column */}
             <div className="detail-col detail-col-call">
-              <div className="detail-col-title">CALL</div>
-
               <div className="detail-section">
                 <div className="detail-section-title">Details</div>
                 <div className="detail-row"><span className="detail-k">Bbg Code</span><span className="detail-v">{s.calls.bbg_code || "—"}</span></div>
@@ -126,8 +124,6 @@ function StrikeDetailRow({ s }) {
 
             {/* PUT column */}
             <div className="detail-col detail-col-put">
-              <div className="detail-col-title">PUT</div>
-
               <div className="detail-section">
                 <div className="detail-section-title">Details</div>
                 <div className="detail-row"><span className="detail-k">Bbg Code</span><span className="detail-v">{s.puts.bbg_code || "—"}</span></div>
@@ -165,12 +161,12 @@ function InlineHeaders() {
     { label: "Open Int", cls: "" },
     { label: "OI Chg",   cls: "divider-right" },
     { label: "Settle",   cls: "" },
-    { label: "BP OTM",   cls: "" },
+    { label: "OTM BP",   cls: "" },
     { label: "Delta",    cls: "" },
   ];
   const putHeaders = [
     { label: "Delta",    cls: "" },
-    { label: "BP OTM",   cls: "" },
+    { label: "OTM BP",   cls: "" },
     { label: "Settle",   cls: "divider-right" },
     { label: "Trades",   cls: "" },
     { label: "Volume",   cls: "" },

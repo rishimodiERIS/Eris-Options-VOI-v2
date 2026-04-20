@@ -354,18 +354,21 @@ TENOR_SPECS = {
     "2Y": {
         "code": "YIT", "label": "2Y Eris SOFR Swap", "increment": 0.125,
         "base_iv": 0.35, "half_range": 25, "tenor_years": 2,
+        "dv01": 20.0,   # $ per bp per contract (approx)
         "default_price": 98.9225,
         "default_prices": {"H": 98.9500, "M": 98.9225, "U": 98.9963, "Z": 98.9200},
     },
     "5Y": {
         "code": "YIW", "label": "5Y Eris SOFR Swap", "increment": 0.250,
         "base_iv": 0.32, "half_range": 30, "tenor_years": 5,
+        "dv01": 48.0,
         "default_price": 98.4450,
         "default_prices": {"H": 98.4200, "M": 98.4450, "U": 98.4228, "Z": 98.4000},
     },
     "10Y": {
         "code": "YIY", "label": "10Y Eris SOFR Swap", "increment": 0.500,
         "base_iv": 0.28, "half_range": 25, "tenor_years": 10,
+        "dv01": 95.0,
         "default_price": 99.1300,
         "default_prices": {"H": 99.0800, "M": 99.1300, "U": 99.0004, "Z": 98.9500},
     },
@@ -396,7 +399,7 @@ def get_upcoming_expiries(trade_date_str: str, n: int = 4):
             month, year = 1, year + 1
     return expiries
 
-def gen_strike_data(F, K, T, iv_base, rng, itc_root=""):
+def gen_strike_data(F, K, T, iv_base, rng, itc_root="", dv01=20.0):
     moneyness = (K - F) / F
     smile = 0.4 * moneyness**2 / max(iv_base * math.sqrt(T), 0.001)
     iv = max(iv_base + smile + rng.uniform(-0.008, 0.008), 0.05)
@@ -414,9 +417,9 @@ def gen_strike_data(F, K, T, iv_base, rng, itc_root=""):
     c_bid, c_ask, c_spread = ba(c_price, 0.015 + rng.uniform(0, 0.01))
     p_bid, p_ask, p_spread = ba(p_price, 0.015 + rng.uniform(0, 0.01))
 
-    # BP OTM: distance from forward × 100 bps per price-point (only positive = OTM side)
-    c_bp_otm = round(max(K - F, 0) * 100, 1)
-    p_bp_otm = round(max(F - K, 0) * 100, 1)
+    # OTM BP: |K - F| * 1000 / DV01  (only shown on OTM side)
+    c_otm_bp = round(max(K - F, 0) * 1000 / dv01, 1)  # call OTM when K > F
+    p_otm_bp = round(max(F - K, 0) * 1000 / dv01, 1)  # put  OTM when F > K
 
     atm_dist = abs(K - F) / max(iv * F * math.sqrt(T), 0.001)
     activity = math.exp(-0.5 * atm_dist**2)
@@ -431,12 +434,14 @@ def gen_strike_data(F, K, T, iv_base, rng, itc_root=""):
     c_chg = int(c_oi * rng.uniform(-0.12, 0.22)) if c_oi else 0
     p_chg = int(p_oi * rng.uniform(-0.12, 0.22)) if p_oi else 0
 
-    # ITC / Bloomberg codes
-    k_fmt = f"{K:.3f}".rstrip("0").rstrip(".")
-    c_itc = f"{itc_root} C {k_fmt}" if itc_root else ""
-    p_itc = f"{itc_root} P {k_fmt}" if itc_root else ""
-    c_bbg = f"{itc_root}C {k_fmt} Comdty" if itc_root else ""
-    p_bbg = f"{itc_root}P {k_fmt} Comdty" if itc_root else ""
+    # ITC code: "{ROOT} {C|P}{strike*1000 as 5-digit int}"  e.g. "YITN6 P97250"
+    k_int = int(round(K * 1000))
+    c_itc = f"{itc_root} C{k_int:05d}" if itc_root else ""
+    p_itc = f"{itc_root} P{k_int:05d}" if itc_root else ""
+    # Bloomberg code: "{ROOT}{C|P} {strike}"   e.g. "YITG6P 87.75"
+    k_bbg = f"{K:.3f}".rstrip("0").rstrip(".")
+    c_bbg = f"{itc_root}C {k_bbg}" if itc_root else ""
+    p_bbg = f"{itc_root}P {k_bbg}" if itc_root else ""
 
     return {
         "calls": {"trades":c_trades,"volume":c_vol,"oi":c_oi,
@@ -444,14 +449,14 @@ def gen_strike_data(F, K, T, iv_base, rng, itc_root=""):
                   "settlement":round(c_price,3),"impl_vol":round(iv*100,2),"delta":round(c_delta,3),
                   "gamma":round(gamma,4),"vega":round(vega,4),
                   "bid":c_bid,"ask":c_ask,"theo":round(c_price,4),"spread":c_spread,
-                  "bp_otm":c_bp_otm,
+                  "otm_bp":c_otm_bp,
                   "itc_code":c_itc,"bbg_code":c_bbg},
         "puts":  {"trades":p_trades,"volume":p_vol,"oi":p_oi,
                   "oi_net_chg":fmt_chg_num(p_chg) if p_oi else "",
                   "settlement":round(p_price,3),"impl_vol":round(iv*100,2),"delta":round(p_delta,3),
                   "gamma":round(gamma,4),"vega":round(vega,4),
                   "bid":p_bid,"ask":p_ask,"theo":round(p_price,4),"spread":p_spread,
-                  "bp_otm":p_bp_otm,
+                  "otm_bp":p_otm_bp,
                   "itc_code":p_itc,"bbg_code":p_bbg},
     }
 
@@ -503,7 +508,7 @@ def generate_options_data(trade_date: str, settlement_prices: Dict = None) -> Di
             strikes = []
             for k in range(-hr, hr + 1):
                 K = round(atm + k * inc, 3)
-                sd = gen_strike_data(F, K, T, base_iv, rng, itc_root=itc_root)
+                sd = gen_strike_data(F, K, T, base_iv, rng, itc_root=itc_root, dv01=spec["dv01"])
                 strikes.append({"strike": K, "is_atm": k == 0, "atm_index": k,
                                  "is_default_visible": abs(k) <= 2, **sd})
 
