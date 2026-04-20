@@ -69,6 +69,19 @@ def fmt_chg(text) -> Optional[str]:
         return None
     return t
 
+def normal_pdf(x: float) -> float:
+    return math.exp(-0.5 * x * x) / math.sqrt(2 * math.pi)
+
+def black76_greeks(F, K, T, sigma, r=0.04):
+    """Return (gamma, vega) for Black-76. Vega per 1.00 change in sigma (i.e., per 100vol-pts)."""
+    if T <= 0 or sigma <= 0 or F <= 0 or K <= 0:
+        return 0.0, 0.0
+    d1 = (math.log(F / K) + 0.5 * sigma ** 2 * T) / (sigma * math.sqrt(T))
+    disc = math.exp(-r * T)
+    gamma = disc * normal_pdf(d1) / (F * sigma * math.sqrt(T))
+    vega  = F * disc * normal_pdf(d1) * math.sqrt(T)  # per 1.00 sigma (divide by 100 for per-%)
+    return gamma, vega
+
 def normal_cdf(x: float) -> float:
     return 0.5 * math.erfc(-x / math.sqrt(2))
 
@@ -313,6 +326,17 @@ MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov"
 CME_MONTH_CODES = {3: 'H', 6: 'M', 9: 'U', 12: 'Z'}
 CME_MONTH_NAMES = {'H': 'Mar', 'M': 'Jun', 'U': 'Sep', 'Z': 'Dec'}
 
+# Full CME month codes (for option expiry month, incl. serials)
+CME_ALL_MONTH_CODES = {1:'F',2:'G',3:'H',4:'J',5:'K',6:'M',7:'N',8:'Q',9:'U',10:'V',11:'X',12:'Z'}
+
+def fmt_chg_num(n: int) -> str:
+    """Return signed, comma-formatted change string like '+1,234' or '-56'."""
+    if n is None:
+        return ""
+    if n >= 0:
+        return f"+{n:,}"
+    return f"-{abs(n):,}"
+
 def get_delivery_future(expiry_month: int, expiry_year: int):
     """
     Quarterly expiries deliver into same-month future.
@@ -372,7 +396,7 @@ def get_upcoming_expiries(trade_date_str: str, n: int = 4):
             month, year = 1, year + 1
     return expiries
 
-def gen_strike_data(F, K, T, iv_base, rng):
+def gen_strike_data(F, K, T, iv_base, rng, itc_root=""):
     moneyness = (K - F) / F
     smile = 0.4 * moneyness**2 / max(iv_base * math.sqrt(T), 0.001)
     iv = max(iv_base + smile + rng.uniform(-0.008, 0.008), 0.05)
@@ -381,6 +405,18 @@ def gen_strike_data(F, K, T, iv_base, rng):
     p_delta = black76_delta(F, K, T, iv, 'put')
     c_price = max(black76_price(F, K, T, iv, 0.04, 'call'), 0.0005)
     p_price = max(black76_price(F, K, T, iv, 0.04, 'put'), 0.0005)
+    gamma, vega = black76_greeks(F, K, T, iv, 0.04)
+
+    # bid/ask spreads — scale with price but floor at a realistic tick
+    def ba(price, scale):
+        half = max(price * scale, 0.002)
+        return round(max(price - half, 0.0005), 4), round(price + half, 4), round(2 * half, 4)
+    c_bid, c_ask, c_spread = ba(c_price, 0.015 + rng.uniform(0, 0.01))
+    p_bid, p_ask, p_spread = ba(p_price, 0.015 + rng.uniform(0, 0.01))
+
+    # BP OTM: distance from forward × 100 bps per price-point (only positive = OTM side)
+    c_bp_otm = round(max(K - F, 0) * 100, 1)
+    p_bp_otm = round(max(F - K, 0) * 100, 1)
 
     atm_dist = abs(K - F) / max(iv * F * math.sqrt(T), 0.001)
     activity = math.exp(-0.5 * atm_dist**2)
@@ -395,13 +431,28 @@ def gen_strike_data(F, K, T, iv_base, rng):
     c_chg = int(c_oi * rng.uniform(-0.12, 0.22)) if c_oi else 0
     p_chg = int(p_oi * rng.uniform(-0.12, 0.22)) if p_oi else 0
 
+    # ITC / Bloomberg codes
+    k_fmt = f"{K:.3f}".rstrip("0").rstrip(".")
+    c_itc = f"{itc_root} C {k_fmt}" if itc_root else ""
+    p_itc = f"{itc_root} P {k_fmt}" if itc_root else ""
+    c_bbg = f"{itc_root}C {k_fmt} Comdty" if itc_root else ""
+    p_bbg = f"{itc_root}P {k_fmt} Comdty" if itc_root else ""
+
     return {
         "calls": {"trades":c_trades,"volume":c_vol,"oi":c_oi,
-                  "oi_net_chg":f"+{c_chg}" if c_chg>=0 else str(c_chg),
-                  "settlement":round(c_price,3),"impl_vol":round(iv*100,2),"delta":round(c_delta,3)},
+                  "oi_net_chg":fmt_chg_num(c_chg) if c_oi else "",
+                  "settlement":round(c_price,3),"impl_vol":round(iv*100,2),"delta":round(c_delta,3),
+                  "gamma":round(gamma,4),"vega":round(vega,4),
+                  "bid":c_bid,"ask":c_ask,"theo":round(c_price,4),"spread":c_spread,
+                  "bp_otm":c_bp_otm,
+                  "itc_code":c_itc,"bbg_code":c_bbg},
         "puts":  {"trades":p_trades,"volume":p_vol,"oi":p_oi,
-                  "oi_net_chg":f"+{p_chg}" if p_chg>=0 else str(p_chg),
-                  "settlement":round(p_price,3),"impl_vol":round(iv*100,2),"delta":round(p_delta,3)},
+                  "oi_net_chg":fmt_chg_num(p_chg) if p_oi else "",
+                  "settlement":round(p_price,3),"impl_vol":round(iv*100,2),"delta":round(p_delta,3),
+                  "gamma":round(gamma,4),"vega":round(vega,4),
+                  "bid":p_bid,"ask":p_ask,"theo":round(p_price,4),"spread":p_spread,
+                  "bp_otm":p_bp_otm,
+                  "itc_code":p_itc,"bbg_code":p_bbg},
     }
 
 def generate_options_data(trade_date: str, settlement_prices: Dict = None) -> Dict:
@@ -443,16 +494,21 @@ def generate_options_data(trade_date: str, settlement_prices: Dict = None) -> Di
             inc = spec["increment"]
             atm = round(round(F / inc) * inc, 3)
 
+            # ── ITC root for this expiry: product_code + option_month_code + year_digit ─
+            opt_month_code = CME_ALL_MONTH_CODES[exp_date.month]
+            year_digit = str(exp_date.year)[-1]  # e.g. 2026 -> '6'
+            itc_root = f"{spec['code']}{opt_month_code}{year_digit}"  # e.g. YITK6
+
             base_iv = spec["base_iv"] * (1 - 0.02 * ei) + rng.uniform(-0.008, 0.008)
             strikes = []
             for k in range(-hr, hr + 1):
                 K = round(atm + k * inc, 3)
-                sd = gen_strike_data(F, K, T, base_iv, rng)
+                sd = gen_strike_data(F, K, T, base_iv, rng, itc_root=itc_root)
                 strikes.append({"strike": K, "is_atm": k == 0, "atm_index": k,
                                  "is_default_visible": abs(k) <= 2, **sd})
 
             def pn(x):
-                try: return int(str(x).replace('+', ''))
+                try: return int(str(x).replace('+', '').replace(',', ''))
                 except: return 0
 
             tc  = sum(s["calls"]["trades"] for s in strikes)
@@ -466,7 +522,8 @@ def generate_options_data(trade_date: str, settlement_prices: Dict = None) -> Di
             tot_nc = nc + np_
 
             tenor_data["expiries"].append({
-                "name":                 f"{tenor_key} Options {exp['name']}",
+                "name":                 f"{tenor_key} {exp['name']} - {itc_root}",
+                "itc_root":             itc_root,
                 "expiry_date":          exp_date.isoformat(),
                 "dte":                  exp["dte"],
                 # ── Per-expiry underlying (changes for serial months) ──
@@ -479,7 +536,7 @@ def generate_options_data(trade_date: str, settlement_prices: Dict = None) -> Di
                 "total_trades":         tc + tp,
                 "total_volume":         vc + vp,
                 "total_oi":             oc + op_,
-                "total_oi_net_chg":     f"+{tot_nc}" if tot_nc >= 0 else str(tot_nc),
+                "total_oi_net_chg":     fmt_chg_num(tot_nc),
                 "call_total_trades": tc, "call_total_volume": vc, "call_total_oi": oc,
                 "put_total_trades":  tp, "put_total_volume":  vp, "put_total_oi":  op_,
                 "atm_strike":           atm,

@@ -26,9 +26,32 @@ Build a working demo replicating erisfutures.com/volumeopeninterest, adding a ne
 5. Remaining strikes in vertical scroller per expiry
 6. Orange underlying rows (centered, full-width) 
 7. Blue expiry subtotal rows with expand/collapse toggle
-8. All columns: # Trades, Volume, OI, OI Net Chg, Settlement, Impl.Vol%, Delta
+8. Per-strike columns (post Apr 20, 2026 redesign):
+   - Calls: Trades | Volume | Open Int | OI Chg ‖ Settle | BP OTM | Delta
+   - Strike (clickable, dark-blue)
+   - Puts:  Delta | BP OTM | Settle ‖ Trades | Volume | Open Int | OI Chg
+   - Dark vertical divider between activity & pricing groups on each side
+9. Clicking a strike opens a dark-grey rolldown with 3 sections per side (CALL & PUT):
+   - Details: Bbg Code, ITC Code
+   - Price: Bid, Ask, Theo, Bid-Ask Spread
+   - Greeks: Delta, Gamma, Vega
+   Clicking another strike auto-closes the previous one.
 
 ## What's Been Implemented (Apr 16, 2026)
+
+## Changelog — Apr 20, 2026 (UX redesign pass #2)
+- ✅ Column headers: `# of Trades → Trades`, `OI → Open Int`, `Net Chg → OI Chg` everywhere
+- ✅ Removed IV%, added BP OTM (basis points out-of-the-money, OTM side only)
+- ✅ Orange banner: "Eris SOFR Futures" → "Eris options"
+- ✅ Blue expiry row label appends ITC root: `"2Y May 2026 - YITK6"`
+- ✅ Puts column order mirrors calls structure (Delta, BP OTM, Settle ‖ Trades, Volume, Open Int, OI Chg) — no more left/right mirroring
+- ✅ Dark vertical divider between activity & pricing sections (right border on OI Chg in calls, right border on Settle in puts)
+- ✅ All volume & OI-change numbers comma-formatted (incl. per-strike `oi_net_chg`)
+- ✅ Strike price is now clickable (dark-blue bold, hover amber, active amber+orange border)
+- ✅ Click rolldown panel (dark grey bg) shows CALL & PUT sub-panels each with Details / Price / Greeks
+- ✅ Backend adds per-call/put fields: `bid`, `ask`, `theo`, `spread`, `gamma`, `vega`, `bp_otm`, `itc_code`, `bbg_code`
+- ✅ Backend adds per-expiry `itc_root` (product_code + month_code + year_digit)
+
 - ✅ Futures tab: 11 product groups (1Y-30Y), expand/collapse, (more...), Front Months Subtotal + Total
 - ✅ Future Spreads tab: Eris/Treasury spreads, Eris curve spreads, all columns
 - ✅ Options tab: Orange underlying rows, blue expiry rows, bilateral strike layout

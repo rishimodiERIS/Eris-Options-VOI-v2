@@ -842,7 +842,7 @@ add_table(doc,
         ["Feature Name",      "Options Tab — 2Y / 5Y / 10Y SOFR Swap Futures Options Display"],
         ["Version",           "2.0"],
         ["Status",            "Live — Mock Data (Day 1)"],
-        ["URL",               "https://eris-options-tab.preview.emergentagent.com"],
+        ["URL",               "https://sofr-options-preview.preview.emergentagent.com"],
         ["Confidentiality",   "Confidential — Internal Use Only"],
         ["Date",              "April 17, 2026"],
         ["Author",            "Eris / Emergent AI"],
@@ -1297,7 +1297,7 @@ add_code_block(doc,
 
 add_heading(doc, "9.2 GET /api/download/product-spec", 2, "374151")
 add_para(doc, "Returns the latest product spec as a downloadable Markdown file.")
-add_code_block(doc, "GET https://eris-options-tab.preview.emergentagent.com/api/download/product-spec")
+add_code_block(doc, "GET https://sofr-options-preview.preview.emergentagent.com/api/download/product-spec")
 
 # ── 10. Day 1 Field Status ─────────────────────────────────────────────────────
 add_heading(doc, "10. Day 1 Scope — Field Status", 1, "1E3A8A")
