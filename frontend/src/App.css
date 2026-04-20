@@ -578,16 +578,16 @@ body {
 }
 
 .strike-detail-cell {
-  background: #ffffff;
-  border-top: 2px solid #cbd5e1;
-  border-bottom: 2px solid #cbd5e1;
+  background: #eff6ff;               /* very light blue */
+  border-top: 2px solid #bfdbfe;
+  border-bottom: 2px solid #bfdbfe;
   padding: 0 !important;
 }
 
 .detail-wrap {
   padding: 14px 20px 16px;
   color: #0f172a;
-  background: #ffffff;
+  background: #eff6ff;
 }
 
 .detail-header {
@@ -627,35 +627,37 @@ body {
 }
 
 .detail-col {
-  background: #f8fafc;           /* soft off-white panel */
-  border: 1px solid #e2e8f0;
+  background: #ffffff;               /* panel bg lighter than blue wrap */
+  border: 1px solid #dbeafe;
   border-radius: 4px;
-  padding: 12px 14px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  column-gap: 12px;
-  row-gap: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
   position: relative;
+  overflow: hidden;
 }
 
-.detail-col-title {
-  position: absolute;
-  top: -9px;
-  left: 12px;
-  background: #0f172a;
-  color: #fff;
-  font-size: 10px;
+.detail-panel-title {
+  text-align: center;
+  font-size: 11px;
   font-weight: 800;
   letter-spacing: 1px;
-  padding: 2px 8px;
-  border-radius: 3px;
+  padding: 6px 0;
+  color: #fff;
+  text-transform: uppercase;
+}
+.call-panel-title { background: #1e40af; }
+.put-panel-title  { background: #166534; }
+
+.detail-panel-body {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 14px;
+  padding: 10px 14px 12px;
 }
 
-.detail-col-call .detail-col-title { background: #1e40af; }
-.detail-col-put  .detail-col-title { background: #166534; }
-
 .detail-section {
-  padding: 4px 0 2px;
+  padding: 2px 0;
 }
 
 .detail-section-title {
@@ -669,9 +671,12 @@ body {
   border-bottom: 1px solid #cbd5e1;
 }
 
+/* Detail rows: key on left, value right next to it (tight) */
 .detail-row {
   display: flex;
-  justify-content: space-between;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 8px;
   font-size: 11px;
   padding: 2px 0;
   color: #0b1220;
@@ -680,6 +685,8 @@ body {
 .detail-k {
   color: #334155;
   font-weight: 600;
+  flex: 0 0 auto;
+  min-width: 70px;            /* ensures keys align */
 }
 
 .detail-v {
@@ -687,6 +694,9 @@ body {
   font-weight: 800;
   font-family: 'Menlo', 'Monaco', 'Consolas', monospace;
   font-size: 11px;
+  flex: 1 1 auto;
+  text-align: left;
+  white-space: nowrap;
 }
 
 /* Sub-header strike cell label */

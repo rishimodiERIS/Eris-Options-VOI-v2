@@ -88,61 +88,63 @@ function StrikeDetailRow({ s }) {
     <tr className="strike-detail-row" data-testid={`strike-detail-${s.strike}`}>
       <td colSpan={15} className="strike-detail-cell">
         <div className="detail-wrap">
-          {/* Header strip */}
+          {/* Header strip — STRIKE pill only (CALL/PUT titles go above each panel) */}
           <div className="detail-header">
             <span className="detail-strike-pill">STRIKE {Number(s.strike).toFixed(3)}</span>
-            <span className="detail-sep">|</span>
-            <span className="detail-side-label call-label-pill">CALL</span>
-            <span className="detail-sep">|</span>
-            <span className="detail-side-label put-label-pill">PUT</span>
           </div>
 
           <div className="detail-grid">
             {/* CALL column */}
             <div className="detail-col detail-col-call">
-              <div className="detail-section">
-                <div className="detail-section-title">Details</div>
-                <div className="detail-row"><span className="detail-k">Bbg Code</span><span className="detail-v">{s.calls.bbg_code || "—"}</span></div>
-                <div className="detail-row"><span className="detail-k">ITC Code</span><span className="detail-v">{s.calls.itc_code || "—"}</span></div>
-              </div>
+              <div className="detail-panel-title call-panel-title">CALL</div>
+              <div className="detail-panel-body">
+                <div className="detail-section">
+                  <div className="detail-section-title">Details</div>
+                  <div className="detail-row"><span className="detail-k">Bbg Code</span><span className="detail-v">{s.calls.bbg_code || "—"}</span></div>
+                  <div className="detail-row"><span className="detail-k">ITC Code</span><span className="detail-v">{s.calls.itc_code || "—"}</span></div>
+                </div>
 
-              <div className="detail-section">
-                <div className="detail-section-title">Price</div>
-                <div className="detail-row"><span className="detail-k">Bid</span><span className="detail-v">{fmtPrice4(s.calls.bid)}</span></div>
-                <div className="detail-row"><span className="detail-k">Ask</span><span className="detail-v">{fmtPrice4(s.calls.ask)}</span></div>
-                <div className="detail-row"><span className="detail-k">Theo</span><span className="detail-v">{fmtPrice4(s.calls.theo)}</span></div>
-                <div className="detail-row"><span className="detail-k">Bid-Ask Spread</span><span className="detail-v">{fmtPrice4(s.calls.spread)}</span></div>
-              </div>
+                <div className="detail-section">
+                  <div className="detail-section-title">Price</div>
+                  <div className="detail-row"><span className="detail-k">Bid</span><span className="detail-v">{fmtPrice4(s.calls.bid)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Ask</span><span className="detail-v">{fmtPrice4(s.calls.ask)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Theo</span><span className="detail-v">{fmtPrice4(s.calls.theo)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Bid-Ask Spread</span><span className="detail-v">{fmtPrice4(s.calls.spread)}</span></div>
+                </div>
 
-              <div className="detail-section">
-                <div className="detail-section-title">Greeks</div>
-                <div className="detail-row"><span className="detail-k">Delta</span><span className="detail-v">{fmtDelta(s.calls.delta)}</span></div>
-                <div className="detail-row"><span className="detail-k">Gamma</span><span className="detail-v">{fmtGreek(s.calls.gamma)}</span></div>
-                <div className="detail-row"><span className="detail-k">Vega</span><span className="detail-v">{fmtGreek(s.calls.vega)}</span></div>
+                <div className="detail-section">
+                  <div className="detail-section-title">Greeks</div>
+                  <div className="detail-row"><span className="detail-k">Delta</span><span className="detail-v">{fmtDelta(s.calls.delta)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Gamma</span><span className="detail-v">{fmtGreek(s.calls.gamma)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Vega</span><span className="detail-v">{fmtGreek(s.calls.vega)}</span></div>
+                </div>
               </div>
             </div>
 
             {/* PUT column */}
             <div className="detail-col detail-col-put">
-              <div className="detail-section">
-                <div className="detail-section-title">Details</div>
-                <div className="detail-row"><span className="detail-k">Bbg Code</span><span className="detail-v">{s.puts.bbg_code || "—"}</span></div>
-                <div className="detail-row"><span className="detail-k">ITC Code</span><span className="detail-v">{s.puts.itc_code || "—"}</span></div>
-              </div>
+              <div className="detail-panel-title put-panel-title">PUT</div>
+              <div className="detail-panel-body">
+                <div className="detail-section">
+                  <div className="detail-section-title">Details</div>
+                  <div className="detail-row"><span className="detail-k">Bbg Code</span><span className="detail-v">{s.puts.bbg_code || "—"}</span></div>
+                  <div className="detail-row"><span className="detail-k">ITC Code</span><span className="detail-v">{s.puts.itc_code || "—"}</span></div>
+                </div>
 
-              <div className="detail-section">
-                <div className="detail-section-title">Price</div>
-                <div className="detail-row"><span className="detail-k">Bid</span><span className="detail-v">{fmtPrice4(s.puts.bid)}</span></div>
-                <div className="detail-row"><span className="detail-k">Ask</span><span className="detail-v">{fmtPrice4(s.puts.ask)}</span></div>
-                <div className="detail-row"><span className="detail-k">Theo</span><span className="detail-v">{fmtPrice4(s.puts.theo)}</span></div>
-                <div className="detail-row"><span className="detail-k">Bid-Ask Spread</span><span className="detail-v">{fmtPrice4(s.puts.spread)}</span></div>
-              </div>
+                <div className="detail-section">
+                  <div className="detail-section-title">Price</div>
+                  <div className="detail-row"><span className="detail-k">Bid</span><span className="detail-v">{fmtPrice4(s.puts.bid)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Ask</span><span className="detail-v">{fmtPrice4(s.puts.ask)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Theo</span><span className="detail-v">{fmtPrice4(s.puts.theo)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Bid-Ask Spread</span><span className="detail-v">{fmtPrice4(s.puts.spread)}</span></div>
+                </div>
 
-              <div className="detail-section">
-                <div className="detail-section-title">Greeks</div>
-                <div className="detail-row"><span className="detail-k">Delta</span><span className="detail-v">{fmtDelta(s.puts.delta)}</span></div>
-                <div className="detail-row"><span className="detail-k">Gamma</span><span className="detail-v">{fmtGreek(s.puts.gamma)}</span></div>
-                <div className="detail-row"><span className="detail-k">Vega</span><span className="detail-v">{fmtGreek(s.puts.vega)}</span></div>
+                <div className="detail-section">
+                  <div className="detail-section-title">Greeks</div>
+                  <div className="detail-row"><span className="detail-k">Delta</span><span className="detail-v">{fmtDelta(s.puts.delta)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Gamma</span><span className="detail-v">{fmtGreek(s.puts.gamma)}</span></div>
+                  <div className="detail-row"><span className="detail-k">Vega</span><span className="detail-v">{fmtGreek(s.puts.vega)}</span></div>
+                </div>
               </div>
             </div>
           </div>
