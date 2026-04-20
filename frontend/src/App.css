@@ -577,87 +577,81 @@ body {
   border: none;
 }
 
-.strike-detail-cell {
-  background: #eff6ff;               /* very light blue */
-  border-top: 2px solid #bfdbfe;
-  border-bottom: 2px solid #bfdbfe;
+/* Rolldown row — 3 cells that share the parent table's colgroup (7|1|7) */
+.strike-detail-row td {
   padding: 0 !important;
+  border: none;
+  background: #eff6ff;               /* very light blue frame */
+  vertical-align: top;
 }
 
-.detail-wrap {
-  padding: 14px 20px 16px;
-  color: #0f172a;
+.strike-detail-cell {
+  padding: 8px 6px !important;
   background: #eff6ff;
 }
 
-.detail-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 12px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.5px;
-  color: #334155;
+.detail-cell-call { padding-left: 10px !important; }
+.detail-cell-put  { padding-right: 10px !important; }
+
+.strike-detail-gap {
+  padding: 8px 0 !important;
+  background: #eff6ff;
+  text-align: center;
+  vertical-align: middle;
 }
 
-.detail-strike-pill {
+.detail-strike-chip {
+  display: inline-block;
   background: #fbbf24;
   color: #1a1a1a;
-  padding: 3px 10px;
-  border-radius: 3px;
+  font-size: 10px;
   font-weight: 800;
-}
-
-.detail-side-label {
-  padding: 3px 10px;
+  padding: 3px 4px;
   border-radius: 3px;
-  font-weight: 800;
-  font-size: 11px;
-}
-.call-label-pill { background: #dbeafe; color: #1e40af; }
-.put-label-pill  { background: #dcfce7; color: #166534; }
-.detail-sep { color: #9ca3af; }
-
-/* Two-column grid: CALL | PUT */
-.detail-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  white-space: nowrap;
+  letter-spacing: 0.3px;
 }
 
-.detail-col {
-  background: #ffffff;               /* panel bg lighter than blue wrap */
+.detail-panel {
+  background: #ffffff;
   border: 1px solid #dbeafe;
   border-radius: 4px;
-  padding: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
-  position: relative;
-  overflow: hidden;
 }
 
+/* CALL / PUT banners — match main CALLS / PUTS header color scheme */
 .detail-panel-title {
   text-align: center;
   font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 1px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
   padding: 6px 0;
-  color: #fff;
   text-transform: uppercase;
+  border-bottom: 1px solid #dbeafe;
 }
-.call-panel-title { background: #1e40af; }
-.put-panel-title  { background: #166534; }
+.call-panel-title {
+  background: #dbeafe;
+  color: #1e40af;
+  border-bottom-color: #93c5fd;
+}
+.put-panel-title {
+  background: #dcfce7;
+  color: #166534;
+  border-bottom-color: #86efac;
+}
 
 .detail-panel-body {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  column-gap: 14px;
-  padding: 10px 14px 12px;
+  column-gap: 10px;
+  padding: 10px 12px 12px;
 }
 
 .detail-section {
   padding: 2px 0;
+  min-width: 0;                      /* allow cell to shrink in narrow layouts */
 }
 
 .detail-section-title {
@@ -671,22 +665,23 @@ body {
   border-bottom: 1px solid #cbd5e1;
 }
 
-/* Detail rows: key on left, value right next to it (tight) */
+/* Detail rows: key on left, value tight next to it — wide enough for "Bid-Ask Spread" */
 .detail-row {
   display: flex;
   align-items: baseline;
   justify-content: flex-start;
-  gap: 8px;
+  gap: 6px;
   font-size: 11px;
   padding: 2px 0;
   color: #0b1220;
+  white-space: nowrap;
 }
 
 .detail-k {
   color: #334155;
   font-weight: 600;
   flex: 0 0 auto;
-  min-width: 70px;            /* ensures keys align */
+  min-width: 96px;                   /* fits "Bid-Ask Spread" so all values align */
 }
 
 .detail-v {
@@ -696,7 +691,11 @@ body {
   font-size: 11px;
   flex: 1 1 auto;
   text-align: left;
-  white-space: nowrap;
+}
+
+/* Responsive: drop to single-column inside each panel when narrow */
+@media (max-width: 1100px) {
+  .detail-panel-body { grid-template-columns: 1fr; }
 }
 
 /* Sub-header strike cell label */
@@ -709,7 +708,7 @@ body {
   font-weight: 700 !important;
 }
 
-/* Responsive: stack call/put panels on narrow screens */
+/* Responsive: stack sections inside each panel vertically when narrow */
 @media (max-width: 960px) {
-  .detail-grid { grid-template-columns: 1fr; }
+  .detail-panel-body { grid-template-columns: 1fr; }
 }
